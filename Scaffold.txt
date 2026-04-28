@@ -1,0 +1,1 @@
+﻿Scaffold-DbContext "Server=LAPTOP-0U87C844;Database=CoreMvcStudentExamPortalDb;Trusted_Connection=True;TrustServerCertificate=True" Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models -force

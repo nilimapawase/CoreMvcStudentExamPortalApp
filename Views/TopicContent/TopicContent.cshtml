@@ -1,0 +1,122 @@
+﻿
+@{
+    ViewData["Title"] = "TopicContent";
+    Layout = "~/Views/Shared/_MainLayout.cshtml";
+    List<TblTopic> topics = (List<TblTopic>)ViewData["topics"];
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5>Topic Content</h5>
+                <div class="mb-3">
+                    <label>Select Topic</label>
+                    <select id="ddtopic" class="form-control">
+                        <option selected disabled>Select Topic</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td>
+                                <label>Content Name</label>
+                                <input type="text" class="form-control" id="txtcontent" />
+                            </td>
+                            <td><br /><input type="button" value="+" class="btn btn-primary" onclick="addContent()" /></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-3">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Sr No</th>
+                                <th>Content Name</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbldata"></tbody>
+                    </table>
+                </div>
+                <div class="mb-3">
+                    <input type="button" value="Submit" onclick="submitTopicContents()" class="btn btn-primary" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        @foreach (var item in topics)
+        {
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6>@item.TopicName</h6>
+
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        @foreach (var c in item.TblTopicContents)
+                        {
+                            <div class="col-md-4 mb-3">@c.ContentName</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    var contents=[];
+    const fetchTopics=async()=>{
+        const response=await fetch("/TopicContent/GetTopics");
+        const topics=await response.json();
+        console.log(topics);
+        var data="<option selected disabled>Select Topic</option>";
+        topics.forEach(function(d,k){
+            data+="<option value="+d.topicId+">"+d.topicName+"</option>"
+        })
+        document.getElementById("ddtopic").innerHTML=data;
+    }
+    fetchTopics();
+
+
+    const addContent=()=>{
+        var cname=document.getElementById("txtcontent").value;
+        var st={"ContentName":cname};
+        contents.push(st);
+        clearData();
+        displayTable();
+    }
+    const displayTable=()=>{
+        var data="";
+        contents.forEach(function(d,k){
+            data+="<tr><td>"+(k+1)+"</td><td>"+d.ContentName+"</td></tr>"
+        })
+        document.getElementById("tbldata").innerHTML=data;
+    }
+
+    const submitTopicContents=async()=>{
+        var tid=document.getElementById("ddtopic").value;
+        var st={
+
+            "TopicId":tid,
+            "TblTopicContents":contents
+        };
+
+        const response=await fetch("/TopicContent/AddTopicContent",{
+            method:"post",
+            body:JSON.stringify(st),
+            headers:{
+                "content-type":"application/json"
+            }
+        })
+       // const data=await response;
+        //console.log(data);
+        const msg=await response.text();
+       alert(msg);
+       window.location.reload();
+    }
+    const clearData=()=>{
+        document.getElementById("txtcontent").value="";
+    }
+</script>
